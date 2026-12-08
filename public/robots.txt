@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# TODO: replace https://example.com with your production domain.
+Sitemap: https://example.com/sitemap.xml

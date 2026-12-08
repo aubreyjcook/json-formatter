@@ -1,12 +1,248 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>%VITE_APP_TITLE%</title>
+    <meta
+      name="description"
+      content="Free online JSON formatter and validator. Format, minify, validate and explore JSON with precise error reporting and an interactive tree view. Runs 100% in your browser."
+    />
+    <meta
+      name="keywords"
+      content="JSON formatter, JSON validator, JSON beautifier, JSON minifier, pretty print JSON, JSON tree view"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="JSON Formatter &amp; Validator" />
+    <meta name="theme-color" content="#0b0f1a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+    <!-- TODO: replace https://example.com with your production domain. -->
+    <link rel="canonical" href="https://example.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="JSON Formatter &amp; Validator" />
+    <meta
+      property="og:description"
+      content="Format, validate, minify and explore JSON — free, fast and private, entirely in your browser."
+    />
+    <meta property="og:url" content="https://example.com/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="google-adsense-account" content="%VITE_ADSENSE_CLIENT%" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236366f1'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='%23ffffff' font-family='monospace'%3E%7B%7D%3C/text%3E%3C/svg%3E"
+    />
+    <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="./">
+          <span class="brand-mark">{ }</span>
+          <span class="brand-text">JSON <span class="brand-accent">Formatter</span> &amp; Validator</span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="./privacy.html">Privacy Policy</a>
+        </nav>
+        <button
+          type="button"
+          class="icon-btn"
+          id="theme-toggle"
+          aria-label="Toggle color theme"
+          title="Toggle light / dark theme"
+        >
+          ☾
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="wrap">
+          <h1>Format, validate &amp; explore <span class="hero-accent">JSON</span></h1>
+          <p class="hero-sub">
+            Paste messy JSON, get clean and valid output in one click. Format, minify, validate
+            with exact error locations, and browse with an interactive tree — free, fast, and
+            100% in your browser.
+          </p>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <div class="ad-slot" id="ad-slot-host" aria-label="Advertisement">
+          <p class="ad-label">Advertisement</p>
+          <p class="ad-note">Ads are shown only after you accept cookies.</p>
+        </div>
+      </div>
+
+      <section class="wrap tool" aria-label="JSON formatter and validator">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-primary" id="format-btn" title="Pretty-print (Ctrl+Enter)">
+              Format
+            </button>
+            <button type="button" class="btn" id="minify-btn" title="Remove all whitespace">
+              Minify
+            </button>
+            <button type="button" class="btn" id="validate-btn" title="Check the input for JSON errors">
+              Validate
+            </button>
+            <button type="button" class="btn" id="tree-btn" title="Browse the JSON as a tree">
+              Tree view
+            </button>
+          </div>
+          <div class="toolbar-group">
+            <label class="opt" for="indent">
+              Indent
+              <select id="indent">
+                <option value="2">2 spaces</option>
+                <option value="4" selected>4 spaces</option>
+                <option value="tab">Tabs</option>
+              </select>
+            </label>
+            <label class="opt opt-check">
+              <input type="checkbox" id="sort-keys" />
+              Sort keys
+            </label>
+          </div>
+          <div class="toolbar-group toolbar-right">
+            <button type="button" class="btn" id="sample-btn" title="Load a sample document">
+              Sample
+            </button>
+            <button type="button" class="btn" id="clear-btn" title="Clear input and output">
+              Clear
+            </button>
+            <button type="button" class="btn" id="copy-btn" title="Copy the output to the clipboard">
+              Copy
+            </button>
+            <button type="button" class="btn" id="download-btn" title="Download the output as a .json file">
+              Download
+            </button>
+          </div>
+        </div>
+
+        <div class="panes">
+          <section class="pane">
+            <header class="pane-head">
+              <h2>Input</h2>
+              <span class="stats" id="input-stats"></span>
+            </header>
+            <textarea
+              id="input"
+              class="editor"
+              spellcheck="false"
+              wrap="off"
+              autocapitalize="off"
+              autocorrect="off"
+              aria-label="JSON input"
+              placeholder='Paste or type JSON here…  e.g. { "hello": "world" }'
+            ></textarea>
+          </section>
+          <section class="pane">
+            <header class="pane-head">
+              <div class="tabs" role="tablist" aria-label="Output views">
+                <button
+                  type="button"
+                  class="tab is-active"
+                  data-tab="text"
+                  role="tab"
+                  aria-selected="true"
+                >
+                  Output
+                </button>
+                <button type="button" class="tab" data-tab="tree" role="tab" aria-selected="false">
+                  Tree
+                </button>
+              </div>
+              <span class="stats" id="output-stats"></span>
+              <div class="tree-actions" id="tree-actions" hidden>
+                <button type="button" class="btn btn-sm" id="expand-all">Expand all</button>
+                <button type="button" class="btn btn-sm" id="collapse-all">Collapse all</button>
+              </div>
+            </header>
+            <div class="output-text" id="output-text">
+              <pre><code id="output-code"><span class="placeholder">Formatted output appears here</span></code></pre>
+            </div>
+            <div class="output-tree" id="output-tree" hidden></div>
+          </section>
+        </div>
+
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+        <noscript>
+          <p style="padding: 0 14px 14px">
+            This tool needs JavaScript — all processing happens in your browser, so enable it to
+            format and validate JSON.
+          </p>
+        </noscript>
+      </section>
+
+      <section class="wrap article">
+        <h2>About JSON</h2>
+        <p>
+          JSON (JavaScript Object Notation) is a lightweight, text-based data format that people
+          and machines can both read. It is the lingua franca of the web: APIs, configuration
+          files, package manifests, databases, and countless developer tools exchange data as
+          JSON. Because one stray comma or a missing brace breaks a whole document, a reliable
+          formatter and validator is an everyday necessity for developers, data analysts, and
+          anyone who works with APIs.
+        </p>
+        <h3>What can you do with this tool?</h3>
+        <ul>
+          <li>
+            <strong>Format</strong> — pretty-print minified or messy JSON with 2-space, 4-space,
+            or tab indentation, with optional key sorting.
+          </li>
+          <li>
+            <strong>Validate</strong> — check JSON against the RFC&nbsp;8259 rules and get the
+            exact line and column of the first error, plus warnings for duplicate keys and
+            numbers that lose precision in JavaScript.
+          </li>
+          <li>
+            <strong>Minify</strong> — compress JSON to the smallest valid form for payloads and
+            storage.
+          </li>
+          <li>
+            <strong>Explore</strong> — browse the document in an interactive, collapsible tree
+            view with type badges for every value.
+          </li>
+          <li>
+            <strong>Copy &amp; download</strong> — take the result to the clipboard or save it as
+            a <code>.json</code> file.
+          </li>
+        </ul>
+        <h3>Frequently asked questions</h3>
+        <h4>Is my JSON valid?</h4>
+        <p>
+          Click <strong>Validate</strong> (or just type — the status bar checks as you go). Valid
+          JSON uses double-quoted strings, keys must be strings, arrays and objects may not have
+          trailing commas, and comments are not allowed. If something is wrong, the status bar
+          tells you the message, line and column, and clicking it jumps straight to the problem.
+        </p>
+        <h4>Why did my number change?</h4>
+        <p>
+          JavaScript represents every number as an IEEE-754 double, so integers beyond
+          <code>Number.MAX_SAFE_INTEGER</code> (9,007,199,254,740,991) cannot be stored exactly.
+          The tool warns you when a number in your input exceeds that range so you can keep the
+          value as a string instead.
+        </p>
+        <h4>Where is my data processed?</h4>
+        <p>
+          Entirely in your browser. Your JSON never leaves your computer — nothing is uploaded to
+          a server, so private configuration files and API payloads stay private. See the
+          <a href="./privacy.html">Privacy Policy</a> for details.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p>© 2025 JSON Formatter &amp; Validator — free online developer tool.</p>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="./privacy.html">Privacy Policy</a>
+          <a href="#" id="reset-consent">Reset advertising consent</a>
+        </nav>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" hidden></div>
   </body>
 </html>

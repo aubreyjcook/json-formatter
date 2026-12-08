@@ -1,54 +1,115 @@
-# TS Vite
+# JSON Formatter & Validator
 
-Starter for a TypeScript program that runs in the browser. The page is TypeScript and the DOM. [Vite](https://vite.dev/) serves it during development and writes the production bundle. The TypeScript compiler typechecks the program and leaves emit to Vite (`noEmit`).
+A free, fast, privacy-friendly JSON formatter and validator that runs 100% in the browser —
+and is ready to be monetized with Google AdSense.
 
-Node.js 22.12 or newer and pnpm 11. The package manager is pinned in `package.json` (`packageManager`).
+## Features
 
-## Layout
-
-```
-index.html                 Browser entry. Loads /src/main.ts.
-src/main.ts                Program entry. Mounts the page into #app.
-src/greet.ts               Sample module, imported as @/greet.
-src/style.css              Page styles, imported from main.ts.
-src/vite-env.d.ts          Types for import.meta.env.
-vite.config.ts             Vite: @ alias and the dev-server port.
-tsconfig.json              Project references for the two configs below.
-tsconfig.app.json          Typecheck src/ (browser, DOM).
-tsconfig.node.json         Typecheck vite.config.ts (Node).
-.env.example               Tracked list of VITE_ variables.
-package.json               Scripts and devDependencies.
-```
-
-`node_modules/`, `dist/`, and `.env` are gitignored. Copy `.env.example` to `.env` before the first run.
+- **Format** — pretty-print JSON with 2-space, 4-space, or tab indentation and optional key sorting
+- **Validate** — strict RFC 8259 checking with the exact line, column, and character offset of the
+  first error, plus warnings for duplicate keys and numbers that exceed JavaScript's safe integer range
+- **Minify** — compact JSON for payloads and storage
+- **Tree view** — collapsible interactive tree with type badges (capped at 20,000 nodes to stay responsive)
+- **Syntax highlighting** in the output pane
+- **Copy / Download**, a loadable sample, live validation while you type, error click-to-jump,
+  Ctrl+Enter to format, dark/light themes
+- **Privacy**: input never leaves the browser (important for AdSense policy and for users)
 
 ## Quick start
+
+Node.js 22.12+ and pnpm 11 required.
 
 ```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 pnpm install
-pnpm dev
+pnpm dev        # http://localhost:5173
 ```
-
-Open http://localhost:5173. The page heading is `Hello, TS Vite`: `greet` in `src/greet.ts` plus `VITE_APP_TITLE` from `.env`.
 
 ```powershell
-pnpm typecheck   # tsc only
-pnpm build       # typecheck, then write dist/
-pnpm preview     # serve dist/
+pnpm typecheck  # TypeScript only
+pnpm build      # typecheck, then write dist/
+pnpm preview    # serve the production build locally
 ```
 
-## Start a program from this repository
+Run the validator's test suite (uses Node's built-in type stripping):
 
-Copy the directory. Give the copy its own git history with `git init` after removing the old `.git` folder, if it has one. Then:
+```powershell
+node --experimental-strip-types scripts/test-core.mts
+```
 
-1. Change `name` in `package.json`.
-2. Set `VITE_APP_TITLE` in `.env.example`, and copy that file to `.env`.
-3. Replace `src/greet.ts` and the call in `src/main.ts` with the program. [Layouts and UIs](docs/ui.md) covers building the page from the DOM and CSS.
+## Monetizing with Google AdSense
 
-## Documentation
+The site is structured for AdSense approval and serving:
 
-- [Initialization](docs/initialization.md) — prerequisites, copying this repo, and scaffolding with `pnpm create vite`.
-- [Configuration](docs/configuration.md) — the TypeScript configs, Vite, the HTML entry, and env variables.
-- [Setup](docs/setup.md) — install, scripts, the dev server, the production build, and the editor.
-- [Layouts and UIs](docs/ui.md) — building the page from TypeScript and the DOM, laying it out with CSS, and when to reach for a framework.
+| File | Purpose |
+| --- | --- |
+| `index.html` | `<meta name="google-adsense-account">` tag, labeled ad slot, crawlable content |
+| `src/ads.ts` | Consent gate + AdSense loader (no ad request before consent) |
+| `privacy.html` | Privacy policy page (required by AdSense policy) |
+| `public/ads.txt` | Publisher declaration (required for AdSense) |
+| `public/robots.txt` / `public/sitemap.xml` | Crawling and indexing |
+
+### Step-by-step setup
+
+1. **Deploy first, apply second.** Build the site (`pnpm build` → `dist/`) and deploy it to a public
+   HTTPS host (Netlify, Vercel, Cloudflare Pages, GitHub Pages, or any static hosting). AdSense
+   reviews the live site, and ads only work on HTTPS.
+2. **Apply for AdSense** at [adsense.google.com](https://adsense.google.com). A site with original
+   content and a privacy policy has the best chance of approval. The tool page already includes a
+   real "About JSON" article; add more unique content if you want to strengthen the application.
+3. **Get your publisher ID** (`ca-pub-XXXXXXXXXXXXXXXX`) after approval (the "Sites" page shows it)
+   and create a **display ad unit** to get a slot ID.
+4. **Configure the build:**
+   - `.env` (development) and/or `.env.production` (production build):
+     `VITE_ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXX`, `VITE_ADSENSE_SLOT=1234567890`
+   - `public/ads.txt`: replace `pub-XXXXXXXXXXXXXXXX` with your publisher ID.
+   - `public/robots.txt` and `public/sitemap.xml`: replace `https://example.com`.
+   - `index.html` and `privacy.html`: replace the canonical URLs and the contact address.
+5. **Rebuild and redeploy.** With a real client ID configured, the consent banner appears on first
+   visit and the ad slot fills after the visitor accepts.
+6. **More ad units?** Copy the ad-slot block in `index.html` (or add `ins.adsbygoogle` elements in
+   `src/ads.ts` for more units), or enable **Auto ads** in the AdSense dashboard.
+
+### Cookie consent notes
+
+- The built-in banner (Accept / Decline) gates **all** ad requests until the visitor chooses, and
+  the choice is stored in `localStorage`. A "Reset advertising consent" link is in the footer and
+  on the privacy page.
+- For visitors in the EEA, UK, and Switzerland, Google requires a **certified consent management
+  platform (CMP)** for personalized ads. For production traffic from those regions, use Google's
+  own CMP ("Privacy & messaging" in the AdSense dashboard, formerly Funding Choices) and replace
+  the banner logic in `src/ads.ts` with its consent API.
+
+## Configuration
+
+| Variable | Meaning |
+| --- | --- |
+| `VITE_APP_TITLE` | Site title used in `<title>` and branding |
+| `VITE_ADSENSE_CLIENT` | Google AdSense publisher ID (`ca-pub-…`) |
+| `VITE_ADSENSE_SLOT` | Ad unit slot ID for the tool page display ad |
+
+Leave `VITE_ADSENSE_CLIENT` at its `ca-pub-XXXXXXXXXXXXXXXX` placeholder and the ad slot renders a
+neutral placeholder instead of serving ads.
+
+## Project layout
+
+```
+index.html                 Tool page: app shell, SEO tags, ad slot, content for AdSense review
+privacy.html               Privacy policy (required by AdSense)
+src/main.ts                App logic: formatting, validation UX, tabs, copy/download, theme
+src/core.ts                Strict JSON validator (line/column errors, warnings)
+src/format.ts              Pretty-print / minify / syntax highlighting
+src/tree.ts                Collapsible tree view
+src/ads.ts                 AdSense consent gate and loader
+src/privacy.ts             Privacy page interactions (reset consent)
+src/style.css              Shared styles (dark/light themes)
+public/ads.txt             AdSense publisher declaration
+public/robots.txt          Crawler rules + sitemap reference
+public/sitemap.xml         Sitemap for the tool and privacy pages
+vite.config.ts             Multi-page build (index + privacy)
+```
+
+## Privacy & data
+
+All JSON processing happens client-side; no input is ever sent to a server. The only stored data
+is two `localStorage` preferences (theme, ad consent). See `privacy.html` for the full policy.
